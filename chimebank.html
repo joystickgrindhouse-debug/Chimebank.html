@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Green Fintech Dashboard</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(180deg, #0e3b2b, #08241b);
+  color: white;
+}
+
+.wrapper {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.balance-card {
+  background: #145c43;
+  padding: 20px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+
+.balance-title {
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.balance-amount {
+  font-size: 32px;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+.transaction-list {
+  background: #0f4a36;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.transaction {
+  padding: 15px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  justify-content: space-between;
+}
+
+.transaction:last-child {
+  border-bottom: none;
+}
+
+.transaction-left {
+  max-width: 65%;
+}
+
+.transaction-name {
+  font-weight: 500;
+}
+
+.transaction-meta {
+  font-size: 12px;
+  opacity: 0.6;
+  margin-top: 4px;
+}
+
+.amount {
+  font-weight: 600;
+  text-align: right;
+}
+
+.income {
+  color: #1eff9e;
+}
+
+.expense {
+  color: #ff5e5e;
+}
+
+.pending {
+  opacity: 0.5;
+}
+
+.form-section {
+  margin-top: 30px;
+  background: #0f4a36;
+  padding: 20px;
+  border-radius: 16px;
+}
+
+input, button, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 10px;
+  border: none;
+  font-size: 14px;
+}
+
+input, select {
+  background: #145c43;
+  color: white;
+}
+
+button {
+  background: #1eff9e;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+  <div class="header">
+    <h1>Spending Account</h1>
+  </div>
+
+  <div class="balance-card">
+    <div class="balance-title">Available Balance</div>
+    <div class="balance-amount" id="balance">$0.00</div>
+  </div>
+
+  <div class="transaction-list" id="transactions"></div>
+
+  <div class="form-section">
+    <h3>Add Transaction</h3>
+    <input type="text" id="name" placeholder="Retailer / Description">
+    <input type="number" id="amount" placeholder="Amount (use negative for spending)">
+    <select id="status">
+      <option value="posted">Posted</option>
+      <option value="pending">Pending</option>
+    </select>
+    <button onclick="addTransaction()">Add Transaction</button>
+  </div>
+
+</div>
+
+<script>
+let balance = 0;
+
+// Generate fake realistic transaction ID
+function generateTransactionID() {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const numbers = "0123456789";
+  let id = "TXN-";
+
+  for (let i = 0; i < 4; i++) {
+    id += letters[Math.floor(Math.random() * letters.length)];
+  }
+
+  id += "-";
+
+  for (let i = 0; i < 6; i++) {
+    id += numbers[Math.floor(Math.random() * numbers.length)];
+  }
+
+  return id;
+}
+
+function formatMoney(num) {
+  return "$" + Math.abs(num).toFixed(2);
+}
+
+function updateBalanceDisplay() {
+  document.getElementById("balance").textContent = "$" + balance.toFixed(2);
+}
+
+function addTransaction() {
+  const name = document.getElementById("name").value;
+  const amount = parseFloat(document.getElementById("amount").value);
+  const status = document.getElementById("status").value;
+
+  if (!name || isNaN(amount)) return;
+
+  if (status === "posted") {
+    balance += amount;
+    updateBalanceDisplay();
+  }
+
+  const transactionID = generateTransactionID();
+  const now = new Date();
+  const date = now.toLocaleDateString();
+  const time = now.toLocaleTimeString();
+
+  const transaction = document.createElement("div");
+  transaction.classList.add("transaction");
+  if (status === "pending") transaction.classList.add("pending");
+
+  transaction.innerHTML = `
+    <div class="transaction-left">
+      <div class="transaction-name">${name}</div>
+      <div class="transaction-meta">
+        ${date} ${time} • ${status.toUpperCase()} • ID: ${transactionID}
+      </div>
+      <div class="transaction-meta">
+        Running Balance: ${status === "posted" ? "$" + balance.toFixed(2) : "—"}
+      </div>
+    </div>
+    <div class="amount ${amount >= 0 ? 'income' : 'expense'}">
+      ${amount >= 0 ? '+' : '-'}${formatMoney(amount)}
+    </div>
+  `;
+
+  document.getElementById("transactions").prepend(transaction);
+
+  document.getElementById("name").value = "";
+  document.getElementById("amount").value = "";
+}
+</script>
+</body>
+</html>
